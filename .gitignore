@@ -6,6 +6,10 @@ __pycache__/
 __pycache__/
 .venv/
 *.db
+
+# Data files (too large for git)
+data/
+*.parquet
 # C extensions
 *.so
 
