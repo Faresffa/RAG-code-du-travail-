@@ -2,7 +2,10 @@
 __pycache__/
 *.py[codz]
 *$py.class
-
+.env
+__pycache__/
+.venv/
+*.db
 # C extensions
 *.so
 
