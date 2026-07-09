@@ -95,6 +95,47 @@ class VectorDB:
 		return results["ids"][0], results["documents"][0], results["metadatas"][0]
 
 
+	def add_chunks(self, chunks: list[dict]):
+		"""Ajoute des chunks dans la collection existante (insertion incrementale).
+
+		Chaque element de *chunks* est un dict avec les cles :
+			- chunk_id   (str)  : identifiant unique du chunk
+			- chunk_text (str)  : texte du chunk (sera stocke comme document)
+			- metadata   (dict) : doc_id, number, title, subtitles, status, text
+
+		Les doublons (meme chunk_id) sont ignores silencieusement.
+		"""
+		collection = self.chroma_vector_db.get_collection(COLLECTION_NAME)
+
+		# Filtrer les doublons deja presents dans la collection
+		existing_ids = set(collection.get(ids=[c["chunk_id"] for c in chunks], include=[])["ids"])
+		new_chunks = [c for c in chunks if c["chunk_id"] not in existing_ids]
+
+		if not new_chunks:
+			print("[INFO] Aucun nouveau chunk a inserer (tous deja presents).")
+			return 0
+
+		ids = [c["chunk_id"] for c in new_chunks]
+		documents = [c["chunk_text"] for c in new_chunks]
+		metadatas = [c["metadata"] for c in new_chunks]
+
+		# Generer les embeddings avec le meme modele que la collection
+		embeddings = self.get_embeddings(documents)
+
+		batch_size = self.chroma_vector_db.get_max_batch_size()
+		for start in range(0, len(ids), batch_size):
+			end = start + batch_size
+			collection.add(
+				ids=ids[start:end],
+				documents=documents[start:end],
+				embeddings=embeddings[start:end],
+				metadatas=metadatas[start:end],
+			)
+
+		print(f"[OK] {len(new_chunks)} chunk(s) insere(s) dans la collection.")
+		return len(new_chunks)
+
+
 
 if __name__ == "__main__":
 	vector_db_path = "chroma_code_du_travail"
