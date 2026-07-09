@@ -92,7 +92,7 @@ class VectorDB:
 
 		results = collection.query(query_embeddings=embedded_question, n_results=n)
 
-		return results["documents"][0], results["metadatas"][0]
+		return results["ids"][0], results["documents"][0], results["metadatas"][0]
 
 
 

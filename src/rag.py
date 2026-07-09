@@ -3,6 +3,7 @@ from pathlib import Path
 from src.agent import Agent
 from src.config import LLM_MODEL_NAME
 from src.moderator_agent import ModeratorAgent
+from src.question_adapter import QuestionAdapter
 from src.vector_db import VectorDB
 
 PROMPT_SYSTEM_PATH = Path(__file__).resolve().parent.parent / "prompts" / "rag_prompt_system.txt"
@@ -13,11 +14,25 @@ class Rag(Agent):
 		super().__init__()
 		self.vector_db_object = VectorDB(vector_db_path=vector_db_path)
 		self.moderator_agent = ModeratorAgent()
+		self.question_adapter = QuestionAdapter()
 
 
 
 	def build_context(self, question):
-		documents, metadatas = self.vector_db_object.retrieve(question)
+		atomic_questions = self.question_adapter.adapt(question)
+
+		seen_ids = set()
+		documents = []
+		metadatas = []
+		for atomic_question in atomic_questions:
+			ids, docs, metas = self.vector_db_object.retrieve(atomic_question["hypothetical_answer"])
+			for chunk_id, document, metadata in zip(ids, docs, metas):
+				if chunk_id in seen_ids:
+					continue
+				seen_ids.add(chunk_id)
+				documents.append(document)
+				metadatas.append(metadata)
+
 		prompt_system = Rag.read_file(PROMPT_SYSTEM_PATH)
 
 		formatted_chunks = "\n\t".join(
