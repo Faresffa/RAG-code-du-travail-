@@ -1,3 +1,4 @@
+import json
 import os
 
 import chromadb
@@ -6,6 +7,7 @@ from sentence_transformers import SentenceTransformer
 from src.config import EMBEDDING_MODEL_NAME
 from src.data_loader import read_chunks
 
+EMBEDDING_COLUMN = "embeddings_bge-m3"
 COLLECTION_NAME = "code_du_travail"
 
 
@@ -47,7 +49,7 @@ class VectorDB:
 
 		ids = corpus_df["chunk_id"].tolist()
 		documents = corpus_df["chunk_text"].tolist()
-		embeddings = self.get_embeddings(documents)
+		embeddings = [json.loads(e) for e in corpus_df[EMBEDDING_COLUMN]]
 		metadatas = [
 			{
 				"doc_id": row["doc_id"],
