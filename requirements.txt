@@ -1,6 +1,7 @@
 aiohappyeyeballs==2.7.1
 sentence-transformers
 chromadb
+fastapi
 groq
 python-dotenv
 pandas

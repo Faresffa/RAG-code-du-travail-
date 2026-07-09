@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code du Travail — Assistant Juridique IA</title>
+    <meta name="description" content="Posez vos questions sur le Code du travail français et obtenez des réponses sourcées grâce à l'intelligence artificielle.">
+    <meta property="og:title" content="Code du Travail — Assistant Juridique IA">
+    <meta property="og:description" content="Assistant intelligent spécialisé dans le droit du travail français. Réponses sourcées et fiables.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Top accent line -->
+    <div class="accent-line" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-brand">
+            <span class="nav-icon" aria-hidden="true">⚖️</span>
+            <span class="nav-title">Droit du Travail</span>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Changer le thème" title="Changer le thème">
+            <span class="theme-icon" id="theme-icon">☀️</span>
+        </button>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero" id="hero">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <span class="hero-title-line">Code du</span>
+                    <span class="hero-title-accent">Travail</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Assistant juridique propulsé par l'intelligence artificielle.<br>
+                    Posez votre question, obtenez une réponse sourcée.
+                </p>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="search-container" id="search-container">
+                <div class="search-bar" id="search-bar">
+                    <div class="search-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="m21 21-4.3-4.3"/>
+                        </svg>
+                    </div>
+                    <input
+                        type="text"
+                        id="search-input"
+                        class="search-input"
+                        placeholder="Posez votre question sur le droit du travail..."
+                        autocomplete="off"
+                        aria-label="Votre question"
+                    >
+                    <button id="search-button" class="search-button" aria-label="Rechercher">
+                        <span class="button-text">Rechercher</span>
+                        <span class="button-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12h14"/>
+                                <path d="m12 5 7 7-7 7"/>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Suggestion Pills -->
+            <div class="suggestions" id="suggestions">
+                <button class="suggestion-pill" data-question="Quelle est la durée légale du travail hebdomadaire ?">
+                    Durée du travail
+                </button>
+                <button class="suggestion-pill" data-question="Quelles sont les règles concernant les congés payés ?">
+                    Congés payés
+                </button>
+                <button class="suggestion-pill" data-question="Quelles sont les conditions d'un licenciement pour faute grave ?">
+                    Licenciement
+                </button>
+                <button class="suggestion-pill" data-question="Quel est le salaire minimum légal en France ?">
+                    SMIC
+                </button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results" id="results" hidden>
+            <!-- Loader -->
+            <div class="loader" id="loader" hidden>
+                <div class="loader-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <p class="loader-text">Analyse en cours…</p>
+            </div>
+
+            <!-- Question Display -->
+            <div class="question-display" id="question-display" hidden>
+                <span class="question-label">Votre question</span>
+                <p class="question-text" id="question-text"></p>
+            </div>
+
+            <!-- Response Card -->
+            <div class="response-card" id="response-card" hidden>
+                <div class="response-header">
+                    <span class="response-icon" aria-hidden="true">💬</span>
+                    <h2 class="response-title">Réponse</h2>
+                </div>
+                <div class="response-body" id="response-body"></div>
+                <span class="response-cursor" id="response-cursor"></span>
+            </div>
+
+            <!-- Sources -->
+            <div class="sources-section" id="sources-section" hidden>
+                <h3 class="sources-title">
+                    <span class="sources-icon" aria-hidden="true">📑</span>
+                    Sources juridiques
+                </h3>
+                <div class="sources-grid" id="sources-grid"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>© 2026 — Projet HETIC · Assistant IA basé sur le Code du travail français</p>
+            <p class="footer-disclaimer">Les réponses fournies sont à titre informatif et ne constituent pas un avis juridique.</p>
+        </div>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
