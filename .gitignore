@@ -10,6 +10,10 @@ __pycache__/
 # Data files (too large for git)
 data/
 *.parquet
+
+# Generated vector DB (reproducible via `python -m src.vector_db`)
+chroma_code_du_travail/
+*.sqlite3
 # C extensions
 *.so
 
