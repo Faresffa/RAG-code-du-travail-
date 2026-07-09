@@ -1,7 +1,10 @@
-from agent import Agent
-from config import LLM_MODEL
+from pathlib import Path
 
-from vector_db import VectorDB
+from src.agent import Agent
+from src.config import LLM_MODEL_NAME
+from src.vector_db import VectorDB
+
+PROMPT_SYSTEM_PATH = Path(__file__).resolve().parent.parent / "prompts" / "rag_prompt_system.txt"
 
 class Rag(Agent):
 	def __init__(self, vector_db_path):
@@ -12,9 +15,13 @@ class Rag(Agent):
 
 	def build_context(self, question):
 		documents, metadatas = self.vector_db_object.retrieve(question)
-		prompt_system = Rag.read_file("./rag_prompt_system.txt")
+		prompt_system = Rag.read_file(PROMPT_SYSTEM_PATH)
 
-		prompt_system = prompt_system.replace("{{CHUNKS}}", "\n\t".join(documents))
+		formatted_chunks = "\n\t".join(
+			f"[Article {metadata['number']}] {document}"
+			for document, metadata in zip(documents, metadatas)
+		)
+		prompt_system = prompt_system.replace("{{CHUNKS}}", formatted_chunks)
 
 		return prompt_system, documents, metadatas
 
@@ -22,7 +29,7 @@ class Rag(Agent):
 	def ask_rag(self, question):
 
 		prompt_system, documents, metadatas = self.build_context(question)
-		
+
 		chat_completion = self.client.chat.completions.create(
 			messages=[
 				{
@@ -35,7 +42,7 @@ class Rag(Agent):
 				}
 			],
 			temperature=0,
-			model=LLM_MODEL
+			model=LLM_MODEL_NAME
 		)
 
 		rag_response = chat_completion.choices[0].message.content
@@ -43,11 +50,11 @@ class Rag(Agent):
 
 
 if __name__ == "__main__":
-	vector_db_path="my_vector_db"
+	vector_db_path = "chroma_code_du_travail"
 
 	rag_object = Rag(vector_db_path=vector_db_path)
 
-	rag_response, documents, metadatas = rag_object.ask_rag(question="Quelle est la couleur et le nom du chat de Bob ?")
+	rag_response, documents, metadatas = rag_object.ask_rag(question="Quelle est la durée légale du travail hebdomadaire ?")
 
 	print(rag_response)
 	print("-"*20)

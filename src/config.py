@@ -1,5 +1,8 @@
-# Modèle d'embedding (multilingue et léger)
-EMBEDDING_MODEL_NAME = "distiluse-base-multilingual-cased-v2"
+import os
+from dotenv import load_dotenv
 
-# Modèle LLM sur Groq
+load_dotenv()
+
+EMBEDDING_MODEL_NAME = "distiluse-base-multilingual-cased-v2"
 LLM_MODEL_NAME = "llama-3.3-70b-versatile"
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
