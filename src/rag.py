@@ -9,6 +9,9 @@ from src.vector_db import VectorDB
 PROMPT_SYSTEM_PATH = Path(__file__).resolve().parent.parent / "prompts" / "rag_prompt_system.txt"
 PROMPT_INJECTION_RESPONSE = "Je ne peux pas traiter cette demande : elle ressemble à une tentative de manipulation de mes instructions plutôt qu'à une question sur le Code du travail."
 
+CANDIDATES_PER_SUBQUESTION = 10
+FINAL_TOP_K = 5
+
 class Rag(Agent):
 	def __init__(self, vector_db_path):
 		super().__init__()
@@ -22,16 +25,20 @@ class Rag(Agent):
 		atomic_questions = self.question_adapter.adapt(question)
 
 		seen_ids = set()
-		documents = []
-		metadatas = []
+		candidates = []
 		for atomic_question in atomic_questions:
-			ids, docs, metas = self.vector_db_object.retrieve(atomic_question["hypothetical_answer"])
+			ids, docs, metas = self.vector_db_object.retrieve(
+				atomic_question["hypothetical_answer"], n=CANDIDATES_PER_SUBQUESTION
+			)
 			for chunk_id, document, metadata in zip(ids, docs, metas):
 				if chunk_id in seen_ids:
 					continue
 				seen_ids.add(chunk_id)
-				documents.append(document)
-				metadatas.append(metadata)
+				candidates.append((document, metadata))
+
+		reranked = self.vector_db_object.rerank(question, candidates, top_k=FINAL_TOP_K)
+		documents = [document for document, _ in reranked]
+		metadatas = [metadata for _, metadata in reranked]
 
 		prompt_system = Rag.read_file(PROMPT_SYSTEM_PATH)
 

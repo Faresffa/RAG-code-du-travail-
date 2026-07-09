@@ -1,18 +1,18 @@
-import json
 import os
 
 import chromadb
-from sentence_transformers import SentenceTransformer
+from sentence_transformers import CrossEncoder, SentenceTransformer
 
-from src.config import EMBEDDING_MODEL_NAME
+from src.config import EMBEDDING_MODEL_NAME, RERANKER_MODEL_NAME
 from src.data_loader import read_chunks
 
-EMBEDDING_COLUMN = "embeddings_bge-m3"
 COLLECTION_NAME = "code_du_travail"
 
 
 class VectorDB:
 	def __init__(self, vector_db_path="", corpus_df=None):
+		self.reranker = CrossEncoder(RERANKER_MODEL_NAME)
+
 		if os.path.exists(vector_db_path):
 			self.load_vector_db(vector_db_path)
 
@@ -49,7 +49,16 @@ class VectorDB:
 
 		ids = corpus_df["chunk_id"].tolist()
 		documents = corpus_df["chunk_text"].tolist()
-		embeddings = [json.loads(e) for e in corpus_df[EMBEDDING_COLUMN]]
+
+		# On n'embedde que le titre + le texte de l'article, sans la longue
+		# chaîne hiérarchique (subtitles), pour éviter de diluer/tronquer le
+		# contenu juridique utile dans le vecteur.
+		embedding_texts = [
+			f"Code du travail - Article {number}\n{text}"
+			for number, text in zip(corpus_df["number"], corpus_df["text"])
+		]
+		embeddings = self.get_embeddings(embedding_texts)
+
 		metadatas = [
 			{
 				"doc_id": row["doc_id"],
@@ -95,6 +104,16 @@ class VectorDB:
 		return results["ids"][0], results["documents"][0], results["metadatas"][0]
 
 
+	def rerank(self, query, candidates, top_k=5):
+		"""candidates : liste de (document, metadata). Renvoie les top_k mieux classés par le cross-encoder."""
+		if not candidates:
+			return []
+
+		documents = [document for document, _ in candidates]
+		scores = self.reranker.predict([(query, document) for document in documents])
+		ranked_indices = scores.argsort()[::-1][:top_k]
+
+		return [candidates[i] for i in ranked_indices]
 	def add_chunks(self, chunks: list[dict]):
 		"""Ajoute des chunks dans la collection existante (insertion incrementale).
 
