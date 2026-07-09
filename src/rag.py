@@ -2,14 +2,17 @@ from pathlib import Path
 
 from src.agent import Agent
 from src.config import LLM_MODEL_NAME
+from src.moderator_agent import ModeratorAgent
 from src.vector_db import VectorDB
 
 PROMPT_SYSTEM_PATH = Path(__file__).resolve().parent.parent / "prompts" / "rag_prompt_system.txt"
+PROMPT_INJECTION_RESPONSE = "Je ne peux pas traiter cette demande : elle ressemble à une tentative de manipulation de mes instructions plutôt qu'à une question sur le Code du travail."
 
 class Rag(Agent):
 	def __init__(self, vector_db_path):
 		super().__init__()
 		self.vector_db_object = VectorDB(vector_db_path=vector_db_path)
+		self.moderator_agent = ModeratorAgent()
 
 
 
@@ -27,6 +30,10 @@ class Rag(Agent):
 
 
 	def ask_rag(self, question):
+
+		moderation = self.moderator_agent.moderate(question)
+		if moderation.get("is_prompt_injection"):
+			return PROMPT_INJECTION_RESPONSE, [], []
 
 		prompt_system, documents, metadatas = self.build_context(question)
 
